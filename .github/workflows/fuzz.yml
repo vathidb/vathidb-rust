@@ -47,7 +47,7 @@ jobs:
       - uses: Swatinem/rust-cache@e9d7b9f1e587218970671bac74e5511ed9506e6a # v2
         with: { workspaces: fuzz }
       # Prebuilt binary instead of compiling cargo-fuzz from source.
-      - uses: taiki-e/install-action@062d82859d20a0f57c83c675991076a8024f2d02 # v2
+      - uses: taiki-e/install-action@b36b4e6350e00acc48a8ae693c5e5a637a0b4786 # v2
         with: { tool: cargo-fuzz@0.13.2 }
       - name: Seed corpus
         run: mkdir -p fuzz/corpus/open_file && cp tests/fixtures/* fuzz/corpus/open_file/
