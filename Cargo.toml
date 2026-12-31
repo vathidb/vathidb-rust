@@ -22,7 +22,7 @@ aes-gcm = { version = "0.11", features = ["zeroize"] }
 # Nonce-misuse-resistant inner layer: a repeated nonce reveals only that two plaintexts match.
 aes-gcm-siv = { version = "0.12", features = ["zeroize"] }
 # Optional compression of records before encryption; pure Rust, no unsafe code.
-lz4_flex = { version = "0.11", default-features = false, features = ["std", "safe-encode", "safe-decode"] }
+lz4_flex = { version = "0.14", default-features = false, features = ["std", "safe-encode", "safe-decode"] }
 argon2 = { version = "0.6", features = ["zeroize"] }
 chacha20poly1305 = { version = "0.11", features = ["zeroize"] }
 ed25519-dalek = "3"
