@@ -1,0 +1,25 @@
+name: Bug report
+description: Something isn't working (not for security issues; see SECURITY.md)
+labels: [bug, triage]
+body:
+  - type: markdown
+    attributes:
+      value: "**Security vulnerability?** Don't file it here. Use Security → Report a vulnerability."
+  - type: textarea
+    id: what
+    attributes: { label: What happened?, description: Include error messages. }
+    validations: { required: true }
+  - type: textarea
+    id: repro
+    attributes: { label: Steps to reproduce }
+    validations: { required: true }
+  - type: textarea
+    id: expected
+    attributes: { label: Expected behaviour }
+    validations: { required: true }
+  - type: input
+    id: version
+    attributes: { label: Version or commit }
+  - type: input
+    id: env
+    attributes: { label: OS and Rust version, placeholder: "Ubuntu 24.04, rustc 1.97" }

@@ -1,0 +1,31 @@
+# Dependency policy, checked by `cargo deny check` in CI and scripts/check.sh.
+
+[graph]
+all-features = true
+
+[advisories]
+yanked = "deny"
+
+[licenses]
+# Only permissive licences, matching vathidb's own MIT OR Apache-2.0.
+allow = ["MIT", "Apache-2.0", "BSD-2-Clause", "BSD-3-Clause"]
+confidence-threshold = 0.9
+
+# unicode-ident (build-time, via proc-macro2) also carries Unicode-3.0: permissive, not linked into the library.
+[[licenses.exceptions]]
+crate = "unicode-ident"
+allow = ["Unicode-3.0"]
+
+[bans]
+multiple-versions = "allow"
+wildcards = "deny"
+# Post-quantum crates with known timing or verification flaws, or no longer maintained.
+deny = [
+  { crate = "pqc_kyber", reason = "secret-dependent division timing (KyberSlash), unpatched" },
+  { crate = "pqcrypto-mlkem", reason = "unmaintained" },
+  { crate = "ml-dsa:<0.1.2", reason = "timing leak and invalid-signature acceptance fixed in later releases" },
+]
+
+[sources]
+unknown-registry = "deny"
+unknown-git = "deny"

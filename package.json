@@ -1,0 +1,12 @@
+{
+  "name": "vathidb-tooling",
+  "private": true,
+  "description": "Dev tooling only (formatting). The project itself is Rust.",
+  "scripts": {
+    "format": "prettier --write .",
+    "format:check": "prettier --check ."
+  },
+  "devDependencies": {
+    "prettier": "3.10.3"
+  }
+}

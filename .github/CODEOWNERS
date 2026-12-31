@@ -1,0 +1,12 @@
+# Default owner for everything
+*                 @poojagosika
+
+# Security-critical code needs owner review
+/src/crypto/      @poojagosika
+/src/signing/     @poojagosika
+/src/chain.rs     @poojagosika
+/src/store/slots.rs @poojagosika
+/src/store/epochs.rs @poojagosika
+/SECURITY.md      @poojagosika
+/docs/CRYPTOGRAPHY.md @poojagosika
+/docs/THREAT_MODEL.md @poojagosika

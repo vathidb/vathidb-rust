@@ -1,0 +1,19 @@
+version: 2
+updates:
+  - package-ecosystem: cargo
+    directory: /
+    schedule: { interval: weekly }
+    labels: [dependencies]
+  # The fuzz crate keeps its own lock file, aligned with the main one.
+  - package-ecosystem: cargo
+    directory: /fuzz
+    schedule: { interval: weekly }
+    labels: [dependencies]
+  - package-ecosystem: npm
+    directory: /
+    schedule: { interval: weekly }
+    labels: [dependencies]
+  - package-ecosystem: github-actions
+    directory: /
+    schedule: { interval: weekly }
+    labels: [dependencies]

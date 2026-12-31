@@ -1,0 +1,20 @@
+/target
+/node_modules
+/fuzz/target
+/fuzz/corpus
+/fuzz/artifacts
+*.tmp
+
+# OS and editor files
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
+
+# Lock files left next to test fixtures
+tests/fixtures/*.lock
+
+# Release builds
+dist/
+__pycache__/

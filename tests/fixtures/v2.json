@@ -1,0 +1,22 @@
+{
+  "version": 2,
+  "salt": "ff29f3893629af838b4e224dc199aaa3",
+  "kdf": {
+    "memory_kib": 19456,
+    "iterations": 2,
+    "parallelism": 1
+  },
+  "trusted_signers": [
+    "67d924000a220a0c20c0c04a9ac73a2d4b5faf3a03489b35b1f84ea986d55e2e"
+  ],
+  "tag": "8ba2473fd990793f11087c0b9c621d37d5284b9289f18cec198f4988320a07cf",
+  "records": [
+    {
+      "id": 0,
+      "prev_hash": "0000000000000000000000000000000000000000000000000000000000000000",
+      "ciphertext": "d12315d9507db25b5f60c0954f0ed673a546a8e7c25b096d3768ef486ab1204fc889f4ff9b3a718a631e0d9b28",
+      "author": "67d924000a220a0c20c0c04a9ac73a2d4b5faf3a03489b35b1f84ea986d55e2e",
+      "signature": "d8619a7cf4d40d49222e5fd52bfab581079c05e3f97d3b42a3f7c3310a50cb9363aafbf732f0f41820bf41ad52c4a0026f5533731d17ad30c9d3e916efdd6c09"
+    }
+  ]
+}
