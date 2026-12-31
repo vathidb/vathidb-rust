@@ -32,7 +32,7 @@ ml-dsa = { version = "0.1", default-features = false, features = ["alloc", "zero
 getrandom = "0.4"
 # Locks the keys in memory so they are never written to swap.
 region = "4"
-rpassword = "7"
+rpassword = "8"
 serde = { version = "1.0.230", features = ["derive"] }
 serde_json = { version = "1.0.157", features = ["float_roundtrip"] }
 sha2 = "0.11"
