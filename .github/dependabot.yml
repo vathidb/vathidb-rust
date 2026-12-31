@@ -1,0 +1,31 @@
+version: 2
+updates:
+  - package-ecosystem: cargo
+    directory: /
+    target-branch: develop
+    schedule: { interval: weekly }
+    labels: [dependencies]
+    open-pull-requests-limit: 5
+    groups:
+      cargo-minor-patch: { update-types: [minor, patch] }
+  # The fuzz crate keeps its own lock file, aligned with the main one.
+  - package-ecosystem: cargo
+    directory: /fuzz
+    target-branch: develop
+    schedule: { interval: weekly }
+    labels: [dependencies]
+    open-pull-requests-limit: 5
+  - package-ecosystem: npm
+    directory: /
+    target-branch: develop
+    schedule: { interval: weekly }
+    labels: [dependencies]
+    open-pull-requests-limit: 5
+  - package-ecosystem: github-actions
+    directory: /
+    target-branch: develop
+    schedule: { interval: weekly }
+    labels: [dependencies]
+    open-pull-requests-limit: 5
+    groups:
+      actions: { patterns: ["*"] }

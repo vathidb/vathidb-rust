@@ -1,0 +1,11 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Report a security vulnerability
+    url: https://github.com/vathidb/vathidb-rust/security/advisories/new
+    about: Please report security issues privately, never in public issues.
+  - name: Ask a question
+    url: https://github.com/vathidb/vathidb-rust/discussions
+    about: Questions and ideas go in Discussions.
+  - name: Website
+    url: https://vathidb.com
+    about: Project news and an overview.

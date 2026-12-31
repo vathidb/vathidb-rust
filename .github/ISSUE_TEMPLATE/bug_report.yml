@@ -1,0 +1,44 @@
+name: Bug report
+description: Something in vathidb doesn't work as documented (not for security issues)
+labels: [bug, needs-triage]
+body:
+  - type: markdown
+    attributes:
+      value: "**Security problem?** Don't file it here. Follow [SECURITY.md](https://github.com/vathidb/vathidb-rust/blob/develop/SECURITY.md)."
+  - type: checkboxes
+    id: preflight
+    attributes:
+      label: Before you file
+      options:
+        - label: I searched existing issues and this isn't a duplicate.
+          required: true
+        - label: This is not a security vulnerability.
+          required: true
+  - type: input
+    id: version
+    attributes: { label: vathidb version or commit, placeholder: "0.9.0 or a commit SHA" }
+    validations: { required: true }
+  - type: input
+    id: env
+    attributes: { label: OS and Rust version, placeholder: "Ubuntu 24.04, rustc 1.97" }
+    validations: { required: true }
+  - type: textarea
+    id: what
+    attributes: { label: "What happened?", description: "Include error messages." }
+    validations: { required: true }
+  - type: textarea
+    id: expected
+    attributes: { label: "What did you expect?" }
+    validations: { required: true }
+  - type: textarea
+    id: repro
+    attributes:
+      {
+        label: Minimal reproduction,
+        description: The smallest code or commands that show the bug.,
+        render: rust,
+      }
+    validations: { required: true }
+  - type: textarea
+    id: logs
+    attributes: { label: Logs or error output, render: shell }
