@@ -13,7 +13,8 @@ const AAD: &[u8] = b"vathidb bench record";
 
 pub fn run(quick: bool) -> Vec<Row> {
     let n = if quick { 50 } else { 1000 };
-    let key = Key::from_bytes([7; 32]);
+    // Fresh random keys, salts and passwords each run: timings don't depend on the values.
+    let key = Key::from_bytes(crypto::random_bytes());
     let mut rows = Vec::new();
     for size in SIZES {
         let msg = vec![0x5a; size];
@@ -67,7 +68,8 @@ pub fn run(quick: bool) -> Vec<Row> {
         "argon2id default",
         32,
         measure(if quick { 1 } else { 3 }, |_| {
-            crypto::password_key(b"Tq8-vexed-Lunar-orbit-51", &[1; 16], &argon).expect("argon2id");
+            let (password, salt) = (crypto::random_bytes::<24>(), crypto::random_bytes::<16>());
+            crypto::password_key(&password, &salt, &argon).expect("argon2id");
         }),
     ));
     rows
@@ -76,7 +78,7 @@ pub fn run(quick: bool) -> Vec<Row> {
 fn signatures(quick: bool) -> Vec<Row> {
     let (fast, slow) = if quick { (20, 2) } else { (500, 10) };
     let msg = b"a record signed by Pooja Gosika";
-    let id = Identity::from_bytes(&[9; 32]);
+    let id = Identity::from_bytes(&crypto::random_bytes::<32>());
     let ed = id.sign(msg);
     let mut rows = vec![
         row(
@@ -106,9 +108,9 @@ fn signatures(quick: bool) -> Vec<Row> {
 /// Sign and verify rows for one level's ML-DSA and SLH-DSA.
 fn post_quantum(level: Level, fast: usize, slow: usize) -> Vec<Row> {
     let (msg, ctx) = (b"a record signed by Pooja Gosika", b"vathidb bench");
-    let pq_key = pq::PqKey::at_level(&[9; 32], level);
+    let pq_key = pq::PqKey::at_level(&crypto::random_bytes::<32>(), level);
     let pq_sig = pq_key.sign(msg, ctx);
-    let slh_key = slh::SlhKey::at_level(&[9; 32], level);
+    let slh_key = slh::SlhKey::at_level(&crypto::random_bytes::<32>(), level);
     let slh_sig = slh_key.sign(msg, ctx);
     let (ml, sl) = (level.ml_dsa(), level.slh_dsa());
     vec![
