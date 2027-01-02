@@ -16,10 +16,10 @@ pub const LAYERED_SIV: &str = "aes-256-gcm-siv+xchacha20-poly1305";
 /// Label for the FIPS profile: AES-256-GCM inside AES-256-GCM, with independent keys and nonces.
 pub const LAYERED_FIPS: &str = "aes-256-gcm+aes-256-gcm";
 
-const INFO_INNER: &[u8] = b"vathidb v1 layer aes-256-gcm";
-const INFO_OUTER_FIPS: &[u8] = b"vathidb v1 fips outer layer aes-256-gcm";
-const INFO_INNER_SIV: &[u8] = b"vathidb v1 layer aes-256-gcm-siv";
-const INFO_OUTER: &[u8] = b"vathidb v1 layer xchacha20-poly1305";
+pub(super) const INFO_INNER: &[u8] = b"vathidb v1 layer aes-256-gcm";
+pub(super) const INFO_OUTER_FIPS: &[u8] = b"vathidb v1 fips outer layer aes-256-gcm";
+pub(super) const INFO_INNER_SIV: &[u8] = b"vathidb v1 layer aes-256-gcm-siv";
+pub(super) const INFO_OUTER: &[u8] = b"vathidb v1 layer xchacha20-poly1305";
 const XNONCE_LEN: usize = 24;
 
 /// Returns `xnonce || XChaCha20-Poly1305(AES-256-GCM-SIV(plaintext))`, labelled `LAYERED_SIV`;

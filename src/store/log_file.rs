@@ -74,7 +74,7 @@ impl LogFile {
     fn read_at(&self, r: &Record, (start, len): (u64, u32)) -> Option<Record> {
         let bytes = self.storage.read_at(&self.path, start, len as usize).ok()?;
         match Entry::decode(&bytes) {
-            Ok(Entry::Record(f)) if f.hash() == r.hash() => Some(f),
+            Ok(Entry::Record(f)) if f.hash() == r.hash() => Some(Arc::unwrap_or_clone(f)),
             _ => None,
         }
     }

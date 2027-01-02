@@ -201,7 +201,7 @@ pub fn decode(payload: &[u8]) -> Result<Entry, VathiDbError> {
             since: r.u64()?,
         },
         t @ (tag::COUNCIL | tag::APPROVAL) => admin::get(t, &mut r)?,
-        tag::RECORD => Entry::Record(get_record(&mut r)?),
+        tag::RECORD => Entry::Record(std::sync::Arc::new(get_record(&mut r)?)),
         tag::SEAL => Entry::Seal(Seal {
             author: r.hex()?,
             first: r.u64()?,
@@ -242,7 +242,12 @@ fn get_kdf(r: &mut Reader<'_>) -> Result<KdfParams, VathiDbError> {
     })
 }
 
+/// Room for a record's signatures and other fields, beside its ciphertext.
+const RECORD_EXTRA: usize = 64 * 1024;
+
 fn put_record(w: &mut Writer, r: &Record) -> Result<(), VathiDbError> {
+    // Sized once: growing past a large ciphertext would briefly need twice its memory.
+    w.0.reserve(r.ciphertext.len() / 2 + RECORD_EXTRA);
     w.u8(tag::RECORD);
     w.u64(r.id);
     w.hex(&r.prev_hash)?;

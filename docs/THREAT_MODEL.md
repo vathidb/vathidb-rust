@@ -196,9 +196,9 @@ dropping it.
   password's strength check (`crypto/strength.rs`, through `zxcvbn`) makes copies inside that
   library that are freed without being wiped; the CLI checks it in a short-lived process.
 - **Large records need several copies in memory.** Writing, reading, verifying or rewriting one
-  record holds several whole copies of it at once (padding, both encryption layers, the hex
-  ciphertext and the signed text): about 9 to 12 times the record's size at peak. Keep single
-  records well below the memory you have; split large data across records.
+  record holds a few whole copies of it at once (the hex ciphertext, the signed text and the
+  bytes on disk): about 4 to 6 times the record's size at peak. Keep single records well below
+  the memory you have; split large data across records.
 - **Metadata is visible.** Record count, the time of each write, each record's size step and
   author, signer public keys, slot kinds, salts and Argon2id settings can be read without keys.
 - **Padding hides only the exact size.** Plaintext is padded to a power of two from 256 bytes to

@@ -52,13 +52,20 @@ impl Frames {
     /// One framed entry.
     pub fn frame(self, payload: &[u8]) -> Vec<u8> {
         let mut out = Vec::with_capacity(self.header() + payload.len());
+        self.frame_into(payload, &mut out);
+        out
+    }
+
+    /// Append `payload`, framed, to `out`.
+    fn frame_into(self, payload: &[u8], out: &mut Vec<u8>) {
+        let start = out.len();
         out.extend((payload.len() as u32).to_le_bytes());
         out.extend(crc32::hash(payload).to_le_bytes());
         if self == Frames::Checked {
-            out.extend(crc32::hash(&out).to_le_bytes());
+            let check = crc32::hash(&out[start..]);
+            out.extend(check.to_le_bytes());
         }
         out.extend(payload);
-        out
     }
 }
 
@@ -200,7 +207,11 @@ pub fn append(
 
 /// The bytes of `payloads` framed one after another.
 pub fn framed(frames: Frames, payloads: &[Vec<u8>]) -> Vec<u8> {
-    payloads.iter().flat_map(|p| frames.frame(p)).collect()
+    let size = payloads.iter().map(|p| frames.header() + p.len()).sum();
+    // One buffer of the final size: growing it would briefly need twice the memory.
+    let mut out = Vec::with_capacity(size);
+    payloads.iter().for_each(|p| frames.frame_into(p, &mut out));
+    out
 }
 
 #[cfg(test)]

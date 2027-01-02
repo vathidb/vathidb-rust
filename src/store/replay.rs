@@ -130,7 +130,7 @@ pub fn replay(frames: &[Frame<'_>], secret: &Secret<'_>) -> Result<Replayed, Vat
             e @ (Entry::Council { .. } | Entry::Approval { .. }) => {
                 council_check::read(e, &mut state.councils, &mut state.approvals)?
             }
-            Entry::Record(r) => state.records.push(Arc::new(r)),
+            Entry::Record(r) => state.records.push(r),
             Entry::Seal(s) => {
                 if !super::seal::in_place(&s, &state.seals, state.records.len()) {
                     return Err(VathiDbError::Corrupt(end));
@@ -210,6 +210,7 @@ pub(super) fn check_epochs(
 fn slim(mut entry: Entry, f: &Frame<'_>) -> Entry {
     if let Entry::Record(r) = &mut entry {
         let len = f.payload.len();
+        let r = Arc::make_mut(r);
         r.kept_at = Some((f.end - len as u64, len as u32));
         r.make_lean();
     }

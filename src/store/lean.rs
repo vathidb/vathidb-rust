@@ -87,8 +87,8 @@ fn full(r: &Arc<Record>, file: &[u8]) -> Result<Arc<Record>, VathiDbError> {
         .ok_or_else(broken)?;
     match Entry::decode(bytes)? {
         Entry::Record(mut f) if f.hash() == r.hash() => {
-            f.kept_at = r.kept_at;
-            Ok(Arc::new(f))
+            Arc::make_mut(&mut f).kept_at = r.kept_at;
+            Ok(f)
         }
         _ => Err(broken()),
     }
