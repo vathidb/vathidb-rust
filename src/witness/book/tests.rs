@@ -178,3 +178,95 @@ fn an_anchor_may_fill_but_not_pass_the_size_limit() {
     assert!(book.save(&SALT, &over, None).is_err());
     let _ = std::fs::remove_dir_all(&dir);
 }
+
+/// A fresh, empty book in its own folder.
+fn fresh(name: &str) -> (std::path::PathBuf, Book) {
+    let dir = std::env::temp_dir().join(format!("vathidb-book-{name}-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&dir);
+    let book = Book::new(&dir).unwrap();
+    (dir, book)
+}
+
+/// An anchor signed with `key`, counting `councils` when given.
+fn counted(key: &[u8; 32], count: u64, councils: Option<u64>) -> String {
+    let mut keys = vec![1, 1, 0];
+    keys.extend(councils);
+    let (owner, sig) = Signed {
+        salt: &SALT,
+        count,
+        head: "aa",
+        keys,
+        root: None,
+        tag: "00",
+    }
+    .seal(key);
+    let councils = councils
+        .map(|c| format!(r#","councils":{c}"#))
+        .unwrap_or_default();
+    format!(
+        r#"{{"count":{count},"head":"aa","settings":{{"signers":1,"pq":1,"slh":0{councils}}},"tag":"00","owner":"{owner}","sig":"{sig}"}}"#
+    )
+}
+
+#[test]
+fn a_load_answer_is_signed_for_the_nonce_and_names_the_anchor() {
+    use super::super::reply::{LoadProof, NONE};
+    let (dir, book) = fresh("signed-load");
+    let nonce = crate::crypto::random_bytes::<32>();
+    let proof = |line: &str, prefix: &str| line.strip_prefix(prefix).unwrap().to_owned();
+    let none = book.signed_load(&SALT, &nonce).unwrap();
+    assert!(LoadProof::verify(
+        &proof(&none, "NONE "),
+        &book.key(),
+        &SALT,
+        &nonce,
+        NONE
+    ));
+    let saved = anchor(3, "aa", 0);
+    book.save(&SALT, &saved, None).unwrap();
+    let found = book.signed_load(&SALT, &nonce).unwrap();
+    let rest = proof(&found, &format!("FOUND {saved} "));
+    assert!(LoadProof::verify(&rest, &book.key(), &SALT, &nonce, &saved));
+    assert!(!LoadProof::verify(&rest, &book.key(), &SALT, &nonce, NONE));
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+#[test]
+fn the_enrolled_owner_itself_is_let_in_and_a_stranger_is_not() {
+    let (dir, book) = fresh("enrolled-self");
+    let (owner, stranger) = (
+        crate::crypto::random_bytes::<32>(),
+        crate::crypto::random_bytes::<32>(),
+    );
+    let first = counted(&owner, 1, None);
+    let v: serde_json::Value = serde_json::from_str(&first).unwrap();
+    super::super::enrol::enrol(&dir, &SALT, v["owner"].as_str().unwrap()).unwrap();
+    assert!(
+        book.save(&SALT, &counted(&stranger, 1, None), None)
+            .is_err()
+    );
+    book.save(&SALT, &first, None).unwrap();
+    assert_eq!(book.load(&SALT).unwrap(), Some(first));
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+#[test]
+fn an_anchor_that_stops_counting_councils_is_refused() {
+    let (dir, book) = fresh("councils");
+    let key = crate::crypto::random_bytes::<32>();
+    book.save(&SALT, &counted(&key, 1, Some(1)), None).unwrap();
+    let err = book.save(&SALT, &counted(&key, 2, None), None).unwrap_err();
+    assert!(err.to_string().contains("no longer covers"));
+    book.save(&SALT, &counted(&key, 2, Some(1)), None).unwrap();
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+#[test]
+fn the_same_rooted_anchor_sent_again_is_accepted() {
+    let (dir, book) = fresh("resent");
+    let root = crate::crypto::random_bytes::<32>();
+    book.save(&SALT, &rooted(5, &root), None).unwrap();
+    book.save(&SALT, &rooted(5, &root), None).unwrap();
+    assert_eq!(book.load(&SALT).unwrap(), Some(rooted(5, &root)));
+    let _ = std::fs::remove_dir_all(&dir);
+}
