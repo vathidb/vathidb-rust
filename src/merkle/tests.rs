@@ -105,3 +105,30 @@ fn a_proof_is_checked_against_the_sizes_the_caller_knows() {
     assert!(!verify_consistency(&p, (2, &root(&l[..3])), (5, &five)));
     assert!(!verify_consistency(&p, (3, &root(&l[..3])), (6, &five)));
 }
+
+#[test]
+fn equal_sizes_need_an_empty_proof_and_the_same_root() {
+    let l = leaves(&records(4));
+    let r = root(&l);
+    let padded = ConsistencyProof {
+        old_size: 4,
+        new_size: 4,
+        path: vec![r],
+    };
+    assert!(!verify_consistency(&padded, (4, &r), (4, &r)));
+    let mut longer = prove_consistency(&l, 3).unwrap();
+    longer.path.push(r);
+    assert!(!verify_consistency(&longer, (3, &root(&l[..3])), (4, &r)));
+}
+
+#[test]
+fn saved_peaks_must_fit_the_count() {
+    let mut f = Frontier::default();
+    assert_eq!(Frontier::from_peaks(0, Vec::new(), None), Some(f.clone()));
+    assert_eq!(Frontier::from_peaks(0, Vec::new(), Some([1; 32])), None);
+    f.push(&[2; 32]);
+    let peaks = f.peaks().to_vec();
+    assert_eq!(Frontier::from_peaks(1, peaks.clone(), None), None);
+    assert_eq!(Frontier::from_peaks(3, peaks.clone(), f.last()), None);
+    assert!(Frontier::from_peaks(1, peaks, f.last()).is_some());
+}

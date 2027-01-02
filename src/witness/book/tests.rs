@@ -144,3 +144,37 @@ fn a_new_owner_moves_the_anchor_only_through_a_handover() {
         .unwrap();
     let _ = std::fs::remove_dir_all(&dir);
 }
+
+#[test]
+fn an_enrolled_owner_keeps_its_anchor_after_a_key_rotation() {
+    let dir = std::env::temp_dir().join(format!("vathidb-book-rotated-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&dir);
+    let book = Book::new(&dir).unwrap();
+    let salt = crate::crypto::random_bytes::<16>();
+    let (a, b) = (
+        crate::crypto::random_bytes::<32>(),
+        crate::crypto::random_bytes::<32>(),
+    );
+    let first = sealed(&salt, 1, &[&a]);
+    let owner: serde_json::Value = serde_json::from_str(&first).unwrap();
+    super::super::enrol::enrol(&dir, &salt, owner["owner"].as_str().unwrap()).unwrap();
+    let rotated = sealed(&salt, 2, &[&a, &b]);
+    book.save(&salt, &rotated, None).unwrap();
+    assert_eq!(book.load(&salt).unwrap(), Some(rotated));
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+#[test]
+fn an_anchor_may_fill_but_not_pass_the_size_limit() {
+    let dir = std::env::temp_dir().join(format!("vathidb-book-size-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&dir);
+    let book = Book::new(&dir).unwrap();
+    let head = |extra: usize| "ab".repeat(1000 + extra);
+    let base = anchor(1, &head(0), 0).len();
+    let fits = anchor(1, &head((MAX_ANCHOR - base) / 2), 0);
+    let over = anchor(10, &head((MAX_ANCHOR - base) / 2), 0);
+    assert_eq!((fits.len(), over.len()), (MAX_ANCHOR, MAX_ANCHOR + 1));
+    book.save(&SALT, &fits, None).unwrap();
+    assert!(book.save(&SALT, &over, None).is_err());
+    let _ = std::fs::remove_dir_all(&dir);
+}

@@ -16,6 +16,8 @@ mod audit;
 mod audit_summary;
 mod batch;
 mod checkpoint;
+#[cfg(test)]
+mod checkpoint_growth_tests;
 mod codec;
 mod completeness;
 mod council;
@@ -65,6 +67,8 @@ mod subtrees;
 mod time;
 mod trust;
 mod verify;
+#[cfg(test)]
+mod verify_more_tests;
 mod view;
 
 pub use access::Audited;

@@ -59,6 +59,9 @@ mod tests {
         assert_eq!(padded_len(255), 256);
         assert_eq!(padded_len(256), 512);
         assert_eq!(padded_len(LARGE_STEP), 2 * LARGE_STEP);
+        // The step itself, as a number, so a changed constant is caught.
+        assert_eq!(padded_len(65_535), 65_536);
+        assert_eq!(padded_len(65_536), 131_072);
         for data in [&b""[..], b"x", b"ends with zero\0", &[0x80; 300]] {
             let padded = pad(data);
             assert_eq!(padded.len(), padded_len(data.len()));

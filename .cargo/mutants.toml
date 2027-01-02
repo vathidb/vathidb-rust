@@ -1,0 +1,9 @@
+exclude_re = [
+  # Kani proofs are checked by the prover, not built into the tests.
+  "kani_proofs::",
+  # These make a proof loop run forever, which the tests see as a hang, not a pass.
+  "src/merkle.rs:104:30: replace && with \\|\\| in verify_inclusion",
+  "src/merkle.rs:194:13: replace & with [|^] in verify_consistency",
+  "src/merkle.rs:194:17: replace == with != in verify_consistency",
+  "src/merkle.rs:205:30: replace && with \\|\\| in verify_consistency",
+]
