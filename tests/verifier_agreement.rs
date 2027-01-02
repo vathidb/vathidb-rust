@@ -70,13 +70,21 @@ fn rich(name: &str) -> PathBuf {
 
 type Change = fn(&mut Vec<Value>);
 
+/// A fresh copy of the database built once for the group, so each case skips the slow build.
+fn copy_of(built: &Path, name: &str) -> PathBuf {
+    let path = tmp(name);
+    std::fs::copy(built, &path).unwrap();
+    path
+}
+
 fn run(group: &str, base: fn(&str) -> PathBuf, cases: &[(&str, Change)]) -> Vec<String> {
-    let control = base(&format!("agree-{group}-control"));
+    let built = base(&format!("agree-{group}-built"));
+    let control = copy_of(&built, &format!("agree-{group}-control"));
     let v = verdicts(&control);
     assert!(v.iter().all(|x| x == "ok"), "control: {v:?}");
     let mut bad = Vec::new();
     for (name, change) in cases {
-        let path = base(&format!("agree-{group}-{}", name.replace(' ', "-")));
+        let path = copy_of(&built, &format!("agree-{group}-{}", name.replace(' ', "-")));
         edit_entries(&path, change);
         let v = verdicts(&path);
         println!(

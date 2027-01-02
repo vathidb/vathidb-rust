@@ -16,6 +16,8 @@ mod audit;
 mod audit_summary;
 mod batch;
 mod checkpoint;
+#[cfg(test)]
+mod checkpoint_growth_tests;
 mod codec;
 mod completeness;
 mod council;
