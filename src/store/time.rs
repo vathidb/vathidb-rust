@@ -105,6 +105,10 @@ mod tests {
     }
 }
 
+#[cfg(test)]
+#[path = "time_tests.rs"]
+mod rule_tests;
+
 #[cfg(kani)]
 mod kani_proofs {
     use super::*;
@@ -114,9 +118,12 @@ mod kani_proofs {
     #[kani::proof]
     fn a_picked_time_never_goes_back_or_far_ahead() {
         let (now, last): (u64, u64) = (kani::any(), kani::any());
-        match pick_time(now, last) {
-            Ok(t) => assert!(t >= now && t >= last && t - now <= MAX_AHEAD_MS),
+        let picked = pick_time(now, last);
+        match &picked {
+            Ok(t) => assert!(*t >= now && *t >= last && *t - now <= MAX_AHEAD_MS),
             Err(_) => assert!(last > now && last - now > MAX_AHEAD_MS),
         }
+        // Skips the error's drop code, whose I/O error branch the prover can't finish exploring.
+        std::mem::forget(picked);
     }
 }

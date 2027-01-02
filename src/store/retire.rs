@@ -73,3 +73,7 @@ pub(super) fn label(retired: &[SignerKey]) -> String {
         .collect::<Vec<_>>()
         .join(",")
 }
+
+#[cfg(test)]
+#[path = "retire_tests.rs"]
+mod tests;

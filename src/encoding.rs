@@ -40,6 +40,15 @@ mod tests {
     use super::*;
 
     #[test]
+    fn decimals_have_one_spelling() {
+        assert_eq!(parse_decimal::<u64>("0"), Some(0));
+        assert_eq!(parse_decimal::<u64>("120"), Some(120));
+        for bad in ["", "00", "012", "-1", "+1", "1a", " 1"] {
+            assert_eq!(parse_decimal::<u64>(bad), None, "{bad:?}");
+        }
+    }
+
+    #[test]
     fn decodes_exact_length_only() {
         assert_eq!(decode_hex::<2>("abcd"), Some([0xab, 0xcd]));
         assert_eq!(decode_hex::<2>("ab"), None);

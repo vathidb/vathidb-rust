@@ -127,18 +127,17 @@ fn a_last_line_whose_first_page_is_still_zeros_is_dropped() {
     assert!(got.is_ok());
 }
 
-/// Every one-byte change outside the signatures, and a sample inside, is caught.
-#[test]
-fn every_changed_byte_is_caught() {
-    let mut s = open(two_records("alr-flip"), PASSWORD).unwrap();
-    let log = tmp("alr-flip-log");
+/// Every one-byte change outside the signatures, and a sample inside, is caught; `part` of `PARTS` bytes are tried.
+fn changed_bytes_are_caught(part: usize) {
+    let mut s = open(two_records(&format!("alr-flip-{part}")), PASSWORD).unwrap();
+    let log = tmp(&format!("alr-flip-log-{part}"));
     s.audited(&log).unwrap().get(0).unwrap();
     let signers = s.access_log_signers().unwrap();
     let full = fs::read(&log).unwrap();
     let (_, head) = vathidb::access::verify_access_log_epochs(&log, &signers).unwrap();
     let text = String::from_utf8(full.clone()).unwrap();
     let mut missed = Vec::new();
-    for i in 0..full.len() {
+    for i in (part..full.len()).step_by(PARTS) {
         let in_sig = text[..i]
             .rfind("sig\":\"")
             .is_some_and(|p| !text[p + 6..i].contains('"'));
@@ -162,3 +161,27 @@ fn every_changed_byte_is_caught() {
     println!("missed: {missed:?}");
     assert!(missed.is_empty());
 }
+
+// Split so the parts run side by side; together they try every byte.
+const PARTS: usize = 8;
+
+// One test per part, each over its own files.
+macro_rules! parts {
+    ($($name:ident = $part:literal),*) => {$(
+        #[test]
+        fn $name() {
+            changed_bytes_are_caught($part);
+        }
+    )*};
+}
+
+parts!(
+    changed_bytes_part_0 = 0,
+    changed_bytes_part_1 = 1,
+    changed_bytes_part_2 = 2,
+    changed_bytes_part_3 = 3,
+    changed_bytes_part_4 = 4,
+    changed_bytes_part_5 = 5,
+    changed_bytes_part_6 = 6,
+    changed_bytes_part_7 = 7
+);

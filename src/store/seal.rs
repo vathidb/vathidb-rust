@@ -158,3 +158,7 @@ pub fn covers(valid: &[&Seal], r: &Record, keys: (&[SignerKey], &[SignerKey])) -
                 && same(keys.1, s.first)
         })
 }
+
+#[cfg(test)]
+#[path = "seal_tests.rs"]
+mod tests;

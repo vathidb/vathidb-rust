@@ -33,7 +33,7 @@ Never open a pull request straight into `main`, and never push to either branch 
    ```sh
    scripts/check.sh           # formatting, lint, tests, dependency audit, licences, Prettier, fuzz build
    scripts/install-hooks.sh   # optional: run check.sh automatically before every git push
-   scripts/test-shard.sh slow # one CI test shard: unit, sim, qa_cli, slow, rest-1, rest-2
+   scripts/test-shard.sh slow # one CI test shard: unit, sim, qa_cli, slow, rest-1 to rest-4
    ```
    Fix formatting with `cargo fmt --all` and `npm run format`. The audit step needs
    [`cargo-audit`](https://crates.io/crates/cargo-audit) and the licence step

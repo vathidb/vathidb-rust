@@ -51,13 +51,6 @@ criterion = { version = "0.8", default-features = false, features = ["cargo_benc
 proptest = "1"
 rand = "0.10"
 
-# Argon2id is slow without optimizations; keep debug builds and tests fast.
-[profile.dev.package.argon2]
-opt-level = 3
-
-[profile.dev.package.blake2]
-opt-level = 3
-
 [[bench]]
 name = "store"
 harness = false
@@ -70,18 +63,8 @@ harness = false
 name = "btree"
 harness = false
 
-# SLH-DSA signs with hundreds of thousands of SHA-256 calls; keep tests fast.
-[profile.dev.package.slh-dsa]
-opt-level = 3
-
-[profile.dev.package.sha2]
-opt-level = 3
-
-# The crash simulation signs and checks passwords hundreds of times; keep it fast.
-[profile.dev.package.ml-dsa]
-opt-level = 3
-
-[profile.dev.package.zxcvbn]
+# Tests run thousands of signatures and key derivations; optimize every library, keep our own code quick to build.
+[profile.dev.package."*"]
 opt-level = 3
 
 [lints.rust]
