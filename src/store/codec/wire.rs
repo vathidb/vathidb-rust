@@ -3,7 +3,7 @@
 //! byte, and hex text is stored as the bytes it spells. Anything else is refused.
 
 use crate::VathiDbError;
-use crate::encoding::{decode_hex_vec, is_lower_hex};
+use crate::encoding::is_lower_hex;
 
 fn bad() -> VathiDbError {
     VathiDbError::Corrupt(0)
@@ -38,8 +38,15 @@ impl Writer {
 
     /// Lower-case hex text, stored as its bytes; any other spelling can't be stored.
     pub fn hex(&mut self, v: &str) -> Result<(), VathiDbError> {
-        let raw = is_lower_hex(v).then(|| decode_hex_vec(v)).flatten();
-        self.bytes(&raw.ok_or_else(bad)?)
+        if !is_lower_hex(v) || !v.len().is_multiple_of(2) {
+            return Err(bad());
+        }
+        // Decoded straight into the entry, so a large record is not held twice.
+        let len = v.len() / 2;
+        self.u32(u32::try_from(len).map_err(|_| bad())?);
+        let start = self.0.len();
+        self.0.resize(start + len, 0);
+        hex::decode_to_slice(v, &mut self.0[start..]).map_err(|_| bad())
     }
 
     pub fn opt<T>(

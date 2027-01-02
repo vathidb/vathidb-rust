@@ -183,7 +183,7 @@ pub fn audit_bytes(bytes: &[u8]) -> Result<Audit, VathiDbError> {
             e @ (Entry::Council { .. } | Entry::Approval { .. }) => {
                 council_check::read(e, &mut councils, &mut approvals)?
             }
-            Entry::Record(r) => records.push(Arc::new(r)),
+            Entry::Record(r) => records.push(r),
             Entry::Seal(s) => {
                 if !super::seal::in_place(&s, &seals, records.len()) {
                     return Err(VathiDbError::Corrupt(f.end));

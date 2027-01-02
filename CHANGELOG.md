@@ -11,6 +11,7 @@ Versioning: [Semantic Versioning](https://semver.org/).
 - The Kani time proof finishes in under a minute instead of running for hours, so the Verify workflow can pass.
 - The slowest tests finish in seconds: the checkpoint growth test runs at 1/100 scale as a unit test, and the verifier agreement tests build their database once per group.
 - Mutation testing finishes: each code change runs the library's tests in 8 parallel groups, and new tests cover the seal, signed time, retirement, witness book, Merkle proof, number and padding checks that no test caught.
+- A large record takes far less memory: it is padded and encrypted in one buffer, and written, read and checked without extra copies, so a peak of 9 to 12 times its size is now 4 to 6.
 
 ## [0.9.0] - 2027-01-01
 

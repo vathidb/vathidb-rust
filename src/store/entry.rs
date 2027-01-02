@@ -65,7 +65,7 @@ pub enum Entry {
     /// Council members' signatures over one admin change, one per line.
     Approval { action: String, signatures: String },
     /// One encrypted, signed record.
-    Record(Record),
+    Record(std::sync::Arc<Record>),
     /// One author's post-quantum signatures over a batch of its records.
     Seal(Seal),
     /// Ends a change; the HMAC tag covers the whole state up to here, including the Merkle

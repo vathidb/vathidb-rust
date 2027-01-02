@@ -2,13 +2,11 @@
 
 use std::sync::Arc;
 
-use zeroize::Zeroizing;
-
 use super::entry::Entry;
 use super::{Store, signers, verify};
 use crate::VathiDbError;
 use crate::chain::{Body, Record};
-use crate::crypto::{self, compress, padding};
+use crate::crypto::{self, compress};
 use crate::signing::Identity;
 
 impl Store {
@@ -75,14 +73,19 @@ impl Store {
         let aad = Record::aad(labels.name(), &self.salt, id);
         // Each record has its own key, so random nonces can never collide under one key.
         let key = self.keys.record_key(&aad)?;
-        let (data, prefix) = match self.compress {
-            true => (compress::compress(data)?, compress::PREFIX),
-            false => (Zeroizing::new(data.to_vec()), ""),
+        let compressed = self
+            .compress
+            .then(|| compress::compress(data))
+            .transpose()?;
+        let (data, prefix) = match &compressed {
+            Some(c) => (&c[..], compress::PREFIX),
+            None => (data, ""),
         };
-        // Padding hides the exact size of the data.
-        let padded = padding::pad(&data);
+        // Padding hides the exact size of the data; padding and both layers share one buffer.
+        let sealed = crypto::encrypt_padded(self.is_fips(), &key, data, &aad)?;
+        drop(compressed);
         let body = Body {
-            ciphertext: hex::encode(crypto::encrypt_for(self.is_fips(), &key, &padded, &aad)?),
+            ciphertext: hex::encode(sealed),
             cipher: format!("{prefix}{}", crypto::cipher_label(self.is_fips())),
             time: Some(self.next_time()?),
         };
@@ -98,7 +101,9 @@ impl Store {
         }
         // A faulty signature would make the database unreadable and can leak the signing key.
         verify::verify_new(&record, &prev, labels, &self.salt, self.signers(), sealed)?;
-        self.records.push(Arc::new(record.clone()));
+        // The store and the pending change share one copy of a possibly large record.
+        let record = Arc::new(record);
+        self.records.push(Arc::clone(&record));
         change.push(Entry::Record(record));
         self.write_change(change)?;
         Ok(id)

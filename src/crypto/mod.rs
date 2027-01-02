@@ -12,6 +12,7 @@ mod mac;
 mod member;
 pub mod padding;
 mod recovery;
+mod sealed_record;
 mod secret;
 mod shamir;
 mod shares;
@@ -38,6 +39,7 @@ pub(crate) use layered::{decrypt_for, encrypt_for, label as cipher_label};
 pub use mac::{mac, mac_verify};
 pub use member::{MemberKey, MemberPublicKey};
 pub use recovery::RecoveryKey;
+pub(crate) use sealed_record::encrypt_padded;
 pub use shares::RecoveryShare;
 pub use strength::{MIN_PASSWORD_LEN, check_password};
 

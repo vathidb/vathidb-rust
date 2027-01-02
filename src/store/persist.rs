@@ -72,7 +72,7 @@ impl Store {
         // After a failed sync the kernel may have dropped those pages, so append no more: rewrite.
         if let Some(end) = self.log_end.filter(|_| !self.sync_failed) {
             let ids = lean::record_ids(&change);
-            let payloads = encode(change, commit())?;
+            let payloads = encode(std::mem::take(&mut change), commit())?;
             let starts = log::starts(self.frames, end, &payloads);
             let bytes = log::framed(self.frames, &payloads);
             let appended = log::append(&*self.storage, &self.path, end, &bytes);
@@ -93,6 +93,7 @@ impl Store {
             }
         }
         // New store, an older file being upgraded, or a failed sync: write everything once.
+        drop(change);
         let all = self.all_entries()?;
         let ids = lean::record_ids(&all);
         let entries = encode(all, commit())?;
@@ -153,9 +154,7 @@ impl Store {
         });
         let grants = super::grants::entries(&self.grants);
         let full = self.full_records()?;
-        let records = full
-            .iter()
-            .map(|r| Entry::Record(crate::chain::Record::clone(r)));
+        let records = full.iter().map(|r| Entry::Record(std::sync::Arc::clone(r)));
         let seals = self.seals.iter().cloned().map(Entry::Seal);
         Ok(std::iter::once(init)
             .chain(slots)

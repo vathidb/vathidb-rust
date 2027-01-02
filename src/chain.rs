@@ -120,14 +120,18 @@ impl Record {
         let (id, prev, ct, author) = (self.id, &self.prev_hash, &self.ciphertext, &self.author);
         let domain = format!("{} record v2", self.name());
         let time = self.time.map(|t| format!("|time={t}")).unwrap_or_default();
-        match (&self.db, &self.cipher) {
-            (Some(db), Some(c)) => {
-                format!("{domain}|db={db}|cipher={c}{time}|{id}|{prev}|{ct}|{author}")
-            }
-            (Some(db), None) => format!("{domain}|db={db}|{id}|{prev}|{ct}|{author}"),
-            (None, _) => format!("{id}|{prev}|{ct}|{author}"),
-        }
-        .into_bytes()
+        let head = match (&self.db, &self.cipher) {
+            (Some(db), Some(c)) => format!("{domain}|db={db}|cipher={c}{time}|{id}|{prev}|"),
+            (Some(db), None) => format!("{domain}|db={db}|{id}|{prev}|"),
+            (None, _) => format!("{id}|{prev}|"),
+        };
+        // Sized once: a large ciphertext would otherwise be copied as the text grows.
+        let mut out = Vec::with_capacity(head.len() + ct.len() + 1 + author.len());
+        out.extend_from_slice(head.as_bytes());
+        out.extend_from_slice(ct.as_bytes());
+        out.push(b'|');
+        out.extend_from_slice(author.as_bytes());
+        out
     }
 
     /// Associated data for the record's AES-GCM encryption: its ciphertext only decrypts as
